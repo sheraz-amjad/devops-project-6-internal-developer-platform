@@ -1,0 +1,17 @@
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: taskflow
+  description: TaskFlow — Task management platform
+  annotations:
+    backstage.io/techdocs-ref: dir:.
+  tags:
+    - python
+    - react
+    - kubernetes
+  links:
+    - url: https://github.com/sheraz-amjad/devops-project-6-internal-developer-platform
+      title: GitHub Repository
+spec:
+  owner: platform-team
+  domain: productivity

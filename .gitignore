@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+backstage/node_modules/
+
+# Build output
+dist/
+dist-types/
+
+# Database
+*.sqlite3
+
+# Environment
+.env
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Backstage
+backstage/.cache/

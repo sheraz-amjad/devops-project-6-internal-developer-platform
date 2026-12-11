@@ -1,0 +1,39 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: taskflow-backend
+  description: TaskFlow Backend REST API — Flask + PostgreSQL
+  annotations:
+    backstage.io/kubernetes-id: taskflow-backend
+    backstage.io/techdocs-ref: dir:.
+    github.com/project-slug: sheraz-amjad/devops-project-1-cicd-devsecops
+    prometheus.io/alert: "true"
+  tags:
+    - python
+    - flask
+    - rest
+  links:
+    - url: https://github.com/sheraz-amjad/devops-project-1-cicd-devsecops
+      title: Source Code
+spec:
+  type: service
+  lifecycle: production
+  owner: backend-team
+  system: taskflow
+  providesApis:
+    - tasks-api
+  dependsOn:
+    - resource:taskflow-db
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: taskflow-db
+  description: PostgreSQL database for TaskFlow
+  tags:
+    - postgresql
+    - database
+spec:
+  type: database
+  owner: platform-team
+  system: taskflow

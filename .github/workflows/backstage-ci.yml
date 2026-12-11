@@ -1,0 +1,82 @@
+name: Backstage CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  validate-catalog:
+    name: Validate Catalog Entities
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install yamllint
+        run: pip install yamllint
+
+      - name: Lint catalog YAML
+        run: |
+          yamllint -d "{extends: relaxed, rules: {line-length: {max: 200}}}" \
+            catalog/ kubernetes/
+
+      - name: Validate entity structure
+        run: |
+          for file in catalog/**/*.yaml; do
+            echo "Validating $file..."
+            if ! grep -q "apiVersion:" "$file"; then
+              echo "ERROR: $file missing apiVersion"
+              exit 1
+            fi
+            if ! grep -q "kind:" "$file"; then
+              echo "ERROR: $file missing kind"
+              exit 1
+            fi
+          done
+          echo "All catalog entities valid"
+
+  validate-k8s:
+    name: Validate Kubernetes Manifests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install kubeconform
+        run: |
+          curl -sL https://github.com/yannh/kubeconform/releases/latest/download/kubeconform-linux-amd64.tar.gz | tar xz
+          sudo mv kubeconform /usr/local/bin/
+
+      - name: Validate manifests
+        run: |
+          kubeconform -strict -summary \
+            -kubernetes-version 1.31.0 \
+            kubernetes/base/
+
+  build-backstage:
+    name: Build Backstage
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: yarn
+          cache-dependency-path: backstage/yarn.lock
+
+      - name: Install dependencies
+        working-directory: backstage
+        run: yarn install --frozen-lockfile
+
+      - name: Type check
+        working-directory: backstage
+        run: yarn tsc
+
+      - name: Lint
+        working-directory: backstage
+        run: yarn lint
+
+      - name: Build
+        working-directory: backstage
+        run: yarn build

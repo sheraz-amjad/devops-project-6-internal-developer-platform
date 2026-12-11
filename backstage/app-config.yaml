@@ -1,0 +1,84 @@
+app:
+  title: TaskFlow Developer Portal
+  baseUrl: http://localhost:3000
+
+organization:
+  name: TaskFlow Engineering
+
+backend:
+  baseUrl: http://localhost:7007
+  listen:
+    port: 7007
+  csp:
+    connect-src: ["'self'", "http:", "https:"]
+  cors:
+    origin: http://localhost:3000
+    methods: [GET, HEAD, PATCH, POST, PUT, DELETE]
+    credentials: true
+  database:
+    client: pg
+    connection:
+      host: ${POSTGRES_HOST}
+      port: ${POSTGRES_PORT}
+      user: ${POSTGRES_USER}
+      password: ${POSTGRES_PASSWORD}
+
+integrations:
+  github:
+    - host: github.com
+      token: ${GITHUB_TOKEN}
+
+proxy: {}
+
+techdocs:
+  builder: local
+  generator:
+    runIn: local
+  publisher:
+    type: local
+
+auth:
+  environment: development
+  providers:
+    github:
+      development:
+        clientId: ${AUTH_GITHUB_CLIENT_ID}
+        clientSecret: ${AUTH_GITHUB_CLIENT_SECRET}
+
+scaffolder:
+  defaultAuthor:
+    name: Backstage Scaffolder
+    email: scaffolder@taskflow.dev
+  defaultCommitMessage: "feat: initial template scaffolding"
+
+catalog:
+  import:
+    entityFilename: catalog-info.yaml
+    pullRequestBranchName: backstage-integration
+  rules:
+    - allow: [Component, System, API, Resource, Location, Template, Group, User]
+  locations:
+    - type: file
+      target: ../catalog/systems/taskflow-system.yaml
+    - type: file
+      target: ../catalog/groups/engineering.yaml
+    - type: file
+      target: ../catalog/templates/microservice-template.yaml
+    - type: file
+      target: ../catalog/templates/terraform-module-template.yaml
+    - type: file
+      target: ../catalog/components/backend-api.yaml
+    - type: file
+      target: ../catalog/apis/tasks-api.yaml
+
+kubernetes:
+  serviceLocatorMethod:
+    type: multiTenant
+  clusterLocatorMethods:
+    - type: config
+      clusters:
+        - url: ${K8S_CLUSTER_URL}
+          name: dev-cluster
+          authProvider: serviceAccount
+          serviceAccountToken: ${K8S_SA_TOKEN}
+          skipTLSVerify: true

@@ -1,0 +1,81 @@
+apiVersion: scaffolder.backstage.io/v1beta3
+kind: Template
+metadata:
+  name: terraform-module-template
+  title: Create a Terraform Module
+  description: Scaffold a reusable Terraform module with CI validation, documentation, and versioned releases
+  tags:
+    - terraform
+    - infrastructure
+    - aws
+spec:
+  owner: platform-team
+  type: infrastructure
+
+  parameters:
+    - title: Module Details
+      required:
+        - name
+        - provider
+        - description
+      properties:
+        name:
+          title: Module Name
+          type: string
+          description: Name of the Terraform module (e.g., vpc, rds, ecs)
+          pattern: "^[a-z0-9-]+$"
+        description:
+          title: Description
+          type: string
+        provider:
+          title: Cloud Provider
+          type: string
+          default: aws
+          enum: [aws, gcp, azure]
+
+    - title: Repository
+      required:
+        - repoUrl
+      properties:
+        repoUrl:
+          title: Repository Location
+          type: string
+          ui:field: RepoUrlPicker
+          ui:options:
+            allowedHosts:
+              - github.com
+
+  steps:
+    - id: fetch-base
+      name: Fetch Terraform Template
+      action: fetch:template
+      input:
+        url: ./skeleton
+        values:
+          name: ${{ parameters.name }}
+          description: ${{ parameters.description }}
+          provider: ${{ parameters.provider }}
+
+    - id: publish
+      name: Publish to GitHub
+      action: publish:github
+      input:
+        allowedHosts: ["github.com"]
+        repoUrl: ${{ parameters.repoUrl }}
+        description: "Terraform module: ${{ parameters.description }}"
+        defaultBranch: main
+
+    - id: register
+      name: Register in Catalog
+      action: catalog:register
+      input:
+        repoContentsUrl: ${{ steps['publish'].output.repoContentsUrl }}
+        catalogInfoPath: "/catalog-info.yaml"
+
+  output:
+    links:
+      - title: Repository
+        url: ${{ steps['publish'].output.remoteUrl }}
+      - title: Open in Catalog
+        icon: catalog
+        entityRef: ${{ steps['register'].output.entityRef }}

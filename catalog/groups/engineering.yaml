@@ -1,0 +1,37 @@
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: platform-team
+  description: Platform Engineering Team
+spec:
+  type: team
+  profile:
+    displayName: Platform Team
+    email: platform@taskflow.dev
+  children: []
+---
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: backend-team
+  description: Backend Engineering Team
+spec:
+  type: team
+  profile:
+    displayName: Backend Team
+    email: backend@taskflow.dev
+  parent: platform-team
+  children: []
+---
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: frontend-team
+  description: Frontend Engineering Team
+spec:
+  type: team
+  profile:
+    displayName: Frontend Team
+    email: frontend@taskflow.dev
+  parent: platform-team
+  children: []
