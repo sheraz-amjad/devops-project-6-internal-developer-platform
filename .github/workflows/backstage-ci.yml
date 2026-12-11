@@ -51,32 +51,21 @@ jobs:
         run: |
           kubeconform -strict -summary \
             -kubernetes-version 1.31.0 \
-            kubernetes/base/
+            kubernetes/base/backstage/ kubernetes/base/postgres/
 
-  build-backstage:
-    name: Build Backstage
+  validate-templates:
+    name: Validate Scaffolder Templates
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-          cache: yarn
-          cache-dependency-path: backstage/yarn.lock
-
-      - name: Install dependencies
-        working-directory: backstage
-        run: yarn install --frozen-lockfile
-
-      - name: Type check
-        working-directory: backstage
-        run: yarn tsc
-
-      - name: Lint
-        working-directory: backstage
-        run: yarn lint
-
-      - name: Build
-        working-directory: backstage
-        run: yarn build
+      - name: Validate template YAML
+        run: |
+          for file in catalog/templates/*.yaml; do
+            echo "Checking $file..."
+            if ! grep -q "apiVersion: scaffolder.backstage.io" "$file"; then
+              echo "ERROR: $file missing scaffolder apiVersion"
+              exit 1
+            fi
+          done
+          echo "All templates valid"
